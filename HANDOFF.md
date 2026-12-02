@@ -1,3 +1,11 @@
+> **Mise à jour du 2026-12-02 : lire avant le reste.** Ce fichier date du 18/10/2026 et décrit le projet sous son ancien nom (« TelcoCloud Roadmaps »). Depuis, relevé dans `git log` (non retesté) :
+> - Dernier commit du dépôt : 04/11/2026, v0.8.1 « 178 fiches passées en valide pour audit en production ».
+> - Le dépôt a maintenant un remote (`taoufikbo/telcoskills`, public, site telcoskills.com). La ligne « Git : local uniquement, aucun remote » plus bas est **périmée**, comme l'adresse de production `telcocloud-roadmaps.vercel.app` : vérifier l'adresse actuelle avant de la citer.
+> - Fiches pédagogiques complètes (178), couverture et recette (v0.8.0), contenus de pratique validés sans relecture complète (v0.7.1), mini-quiz sur les fiches de compétence (v0.7.0). Les 9 branches distantes autres que `main` (fiches, grilles de relecture, paliers, refonte d'accueil) ont 0 commit d'avance sur `main` : elles sont déjà intégrées et peuvent être rangées avec l'accord de Taoufik.
+> - Le travail s'est ensuite déplacé vers le projet neuf `taoufikbo/telcoskills-transfo` (produit « transformation », sans roadmaps), qui ne reprend ce dépôt qu'en lecture seule. Voir son `HANDOFF.md`.
+> - La refonte « roadmaps vers fiches » n'est pas détaillée ici ; voir `AUDIT.md` (correction du 22/10 : le rendu serveur annoncé était faux pour certaines pages) et `reports/`.
+> Le dépôt est public : n'y mettre ni secret ni donnée personnelle.
+
 # Passation : TelcoCloud Roadmaps
 
 État au 2026-10-18. Production : https://telcocloud-roadmaps.vercel.app (instance `interne`, déployée depuis le commit `832c933`). Le site d'expertise (instance `public`) est **codé, testé et commité, mais pas déployé** : voir `reports/final.md`.
