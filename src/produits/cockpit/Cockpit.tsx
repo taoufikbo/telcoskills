@@ -3,7 +3,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { libelleEffort } from "@/lib/palier";
-import { urlProjet } from "@/lib/urls";
 import type { Cockpit as Donnees } from "./calcul";
 import { formaterArrivee, libelleSemaines } from "./format";
 import Rythme from "./Rythme";
@@ -14,14 +13,14 @@ type Props = {
   onOuvrir: (id: string) => void;
   onRythme: (competencesParSemaine: number) => void;
   onObjectif: (id: string | null) => void;
-  projetId?: string;
+  projetHref?: string;
   aide?: boolean;
   parcours?: ReactNode;
 };
 
 const lien = "underline decoration-[var(--bord)] underline-offset-4 hover:decoration-[var(--fg)]";
 
-export default function Cockpit({ donnees, titre, onOuvrir, onRythme, onObjectif, projetId, aide = false, parcours }: Props) {
+export default function Cockpit({ donnees, titre, onOuvrir, onRythme, onObjectif, projetHref, aide = false, parcours }: Props) {
   const { programme, paliers, decompte, suite, revision, objectif, projection, rythme, aVenir } = donnees;
   const prochaine = suite.noeud;
   const revisionDue = revision.premier;
@@ -73,7 +72,7 @@ export default function Cockpit({ donnees, titre, onOuvrir, onRythme, onObjectif
           <button type="button" className={lien} onClick={() => onObjectif(objectif?.id ?? null)}>
             {objectif ? "Voir le chemin vers mon objectif" : "Choisir un objectif"}
           </button>
-          {projetId && <Link href={urlProjet(projetId)} className={lien}>Explorer le projet 5G</Link>}
+          {projetHref && <Link href={projetHref} className={lien}>Explorer le projet 5G</Link>}
           {revisionDue && (
             <button type="button" className={lien} onClick={() => onOuvrir(revisionDue.id)}>
               Réviser · {revision.total} à revoir

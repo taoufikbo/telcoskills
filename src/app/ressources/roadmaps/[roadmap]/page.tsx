@@ -12,7 +12,7 @@ import { exigerRefonte } from "@/lib/refonte";
 import { chargerProjets } from "@/lib/projets";
 import { chargerRoadmaps, getRoadmap } from "@/lib/roadmaps";
 import { rubriqueThematique } from "@/lib/rubriques";
-import { BASE_ROADMAPS, urlNoeud, urlRoadmap } from "@/lib/urls";
+import { BASE_ROADMAPS, urlNoeud, urlProjet, urlRoadmap } from "@/lib/urls";
 import { infoVideo } from "@/lib/videos";
 
 export const dynamicParams = false;
@@ -34,6 +34,20 @@ export default async function PageRoadmap({ params }: { params: Promise<{ roadma
   const { roadmap: id } = await params;
   const roadmap = getRoadmap(id);
   if (!roadmap) notFound();
+  const projet = chargerProjets()[0];
+  const role = projet?.roles.find((r) => r.roadmap === roadmap.id);
+  const projetHref = projet ? urlProjet(projet.id) : undefined;
+  const projetRoleHref = role && projetHref ? `${projetHref}?role=${role.id}` : projetHref;
+  const phasesParObjectif: Record<string, string> = {};
+  if (projet && role) {
+    for (const phase of projet.phases) {
+      for (const activite of phase.activites.filter((a) => a.roles.includes(role.id))) {
+        for (const competence of activite.competences.filter((c) => c.roadmap === roadmap.id)) {
+          phasesParObjectif[competence.noeud] ??= phase.id;
+        }
+      }
+    }
+  }
   return (
     <main>
       <JsonLd data={roadmapLd(roadmap, urlRoadmap(roadmap.id), (n) => urlNoeud(roadmap.id, n))} />
@@ -45,7 +59,7 @@ export default async function PageRoadmap({ params }: { params: Promise<{ roadma
         ])}
       />
       <Suspense fallback={<RoadmapStatique roadmap={roadmap} entete={<BadgeProvenance roadmap={roadmap} />} />}>
-        <RoadmapView roadmap={roadmap} video={infoVideo(roadmap.id)} projetId={chargerProjets()[0]?.id} table={chargerOrientation().investissement_par_palier} entete={<BadgeProvenance roadmap={roadmap} />} />
+        <RoadmapView roadmap={roadmap} video={infoVideo(roadmap.id)} projetHref={projetRoleHref} phasesParObjectif={phasesParObjectif} table={chargerOrientation().investissement_par_palier} entete={<BadgeProvenance roadmap={roadmap} />} />
       </Suspense>
     </main>
   );

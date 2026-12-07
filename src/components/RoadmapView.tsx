@@ -37,7 +37,7 @@ function useEcranLarge(): boolean {
   );
 }
 
-export default function RoadmapView({ roadmap, video, projetId, table, entete }: { roadmap: Roadmap; video: InfoVideo | null; projetId?: string; /** Investissement léger, moyen, long par niveau et palier (hypothèse éditoriale de orientation.json). */ table: TableInvestissement; /** Rendu serveur sous le titre (origine de la roadmap). */ entete?: ReactNode }) {
+export default function RoadmapView({ roadmap, video, projetHref, phasesParObjectif, table, entete }: { roadmap: Roadmap; video: InfoVideo | null; projetHref?: string; phasesParObjectif: Record<string, string>; /** Investissement léger, moyen, long par niveau et palier (hypothèse éditoriale de orientation.json). */ table: TableInvestissement; /** Rendu serveur sous le titre (origine de la roadmap). */ entete?: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -59,6 +59,7 @@ export default function RoadmapView({ roadmap, video, projetId, table, entete }:
   const existe = (id: string | null) => (id && roadmap.noeuds.some((n) => n.id === id) ? id : null);
   const selection = existe(params.get("noeud"));
   const cibleId = existe(params.get("cible"));
+  const phaseObjectif = cibleId ? phasesParObjectif[cibleId] : undefined;
   const vue = params.get("vue");
   const vueObjectif = vue === "objectif";
   // Le plan de métro est une carte large : sur mobile, la liste par bloc joue le même rôle.
@@ -120,7 +121,7 @@ export default function RoadmapView({ roadmap, video, projetId, table, entete }:
         onOuvrir={ouvrir}
         onRythme={definirRythme}
         onObjectif={voirObjectif}
-        projetId={projetId}
+        projetHref={projetHref && phaseObjectif ? `${projetHref}#phase-${phaseObjectif}` : projetHref}
         aide={visiteur !== "revenant" && roadmap.type === "role"}
         parcours={
           monParcours ? (
