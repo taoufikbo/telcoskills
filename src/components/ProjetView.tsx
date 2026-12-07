@@ -1,5 +1,6 @@
 "use client";
 
+import MatriceIntegration from "./MatriceIntegration";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
@@ -313,7 +314,10 @@ export default function ProjetView({
                   <h3 className="mb-1 text-sm font-bold">Livrables</h3>
                   <ul className="list-disc space-y-1 pl-5 text-sm">
                     {phase.livrables.map((l) => (
-                      <li key={l}>{l}</li>
+                      <li key={l}>
+                        {l}
+                        {phase.id === "integration" && l === "Matrice de conformité aux exigences de l'éditeur" && <MatriceIntegration role={role?.id} />}
+                      </li>
                     ))}
                   </ul>
                 </section>

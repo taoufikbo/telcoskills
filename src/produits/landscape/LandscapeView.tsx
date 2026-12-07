@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { usageParRoles } from "./schema";
 import { normaliser } from "@/produits/recherche";
-import type { LandscapeResolu, OutilResolu } from "./chargement";
+import type { LandscapeResolu, LienCompetence, OutilResolu } from "./chargement";
 import { urlNoeud } from "@/lib/urls";
 import LogoOutil from "./LogoOutil";
 
@@ -48,6 +48,7 @@ export default function LandscapeView({ landscape }: { landscape: LandscapeResol
   const basculerRole = (id: string) => maj(roles.includes(id) ? roles.filter((r) => r !== id) : [...roles, id], vue, outilId);
 
   const libelles = new Map(landscape.roles.map((r) => [r.id, r.libelle]));
+  const lienCompetence = (c: LienCompetence) => urlNoeud(roles.map((r) => c.parRole[r]).find(Boolean) ?? c.roadmap, c.noeud);
   const dansLaPile = (o: OutilResolu) => usageParRoles(o, roles) > 0;
   const outilsPile = landscape.outils.filter(dansLaPile);
   const communs = roles.length > 1 ? landscape.outils.filter((o) => usageParRoles(o, roles) === roles.length) : [];
@@ -227,7 +228,7 @@ export default function LandscapeView({ landscape }: { landscape: LandscapeResol
                                   {o.competences.map((c, i) => (
                                     <span key={c.noeud}>
                                       {i > 0 && ", "}
-                                      <Link href={urlNoeud(c.roadmap, c.noeud)} className="underline underline-offset-4 hover:no-underline">
+                                      <Link href={lienCompetence(c)} className="underline underline-offset-4 hover:no-underline">
                                         {c.titre}
                                       </Link>
                                     </span>
@@ -291,7 +292,7 @@ export default function LandscapeView({ landscape }: { landscape: LandscapeResol
                   <ul className="mt-1 text-sm">
                     {outil.competences.map((c) => (
                       <li key={c.noeud}>
-                        <Link href={urlNoeud(c.roadmap, c.noeud)} className="underline underline-offset-4 hover:no-underline">
+                        <Link href={lienCompetence(c)} className="underline underline-offset-4 hover:no-underline">
                           {c.titre}
                         </Link>
                       </li>

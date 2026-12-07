@@ -1,4 +1,5 @@
 import Link from "next/link";
+import TrajetCnf from "@/components/TrajetCnf";
 import CarteHerosSuivie from "@/components/CarteHerosSuivie";
 import ChoixEtCarte from "@/components/ChoixEtCarte";
 import ConvergenceMetiers from "@/components/ConvergenceMetiers";
@@ -90,17 +91,19 @@ export default function AccueilRefonte() {
   return (
     <main>
       <section aria-labelledby="titre-accueil">
-        <div className="mx-auto max-w-6xl space-y-8 px-4 pb-14 pt-10 sm:px-6 lg:pb-20 lg:pt-14">
-          <div className="max-w-3xl space-y-3">
-            <h1 id="titre-accueil" className="text-3xl font-semibold leading-tight sm:text-4xl">
-              Architecture de plateformes télécom : cloud, 5G et IA.
-            </h1>
-            <p className="max-w-3xl">{TEXTES_ACCUEIL.positionnement}</p>
-            {carte && noeudCible && (
-              <p className="mono">
-                {nbCompetences} compétences, reliées par leurs prérequis, en {parcoursMetier(roadmaps).length} parcours par métier.
+        <div className="mx-auto max-w-7xl space-y-8 px-4 pb-14 pt-10 sm:px-6 lg:pb-20 lg:pt-14">
+          <div className="grid items-center gap-8 border-b pb-10 lg:grid-cols-[1fr_1.04fr] lg:gap-12">
+            <div className="space-y-5">
+              <p className="mono">Telco cloud · Plateformes et fonctions réseau</p>
+              <h1 id="titre-accueil" className="titre-refonte">
+                Évoluez vers le telco cloud sans repartir de zéro.
+              </h1>
+              <p className="max-w-[46ch] text-lg">
+                Partez de ce que vous maîtrisez déjà. Choisissez un objectif professionnel et retrouvez les étapes, les fiches et les ressources gratuites qui vous aident à l’atteindre.
               </p>
-            )}
+              <SelonVisiteur nouveau={boutonDiagnostic} revenant={<Reprendre roadmaps={roadmapsLegeres()} config={o.config} sinon={boutonDiagnostic} />} />
+            </div>
+            <TrajetCnf />
           </div>
           {roadmapGraphe && noeudCible && carte ? (
             <SelonVisiteur
@@ -119,8 +122,7 @@ export default function AccueilRefonte() {
                 </div>
               }
               revenant={
-                <div className="grid items-center gap-10 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-                  <Reprendre roadmaps={roadmapsLegeres()} config={o.config} sinon={boutonDiagnostic} />
+                <div className="grid items-center gap-10">
                   <figure className="panneau w-full max-w-3xl p-4 sm:p-5 xl:max-w-none">
                     <CarteHerosSuivie defaut={carte} config={o.config} legendeDefaut={legendeCarte} />
                     <p className="mono mt-3 border-t pt-3" style={{ borderColor: "var(--filet)" }}>

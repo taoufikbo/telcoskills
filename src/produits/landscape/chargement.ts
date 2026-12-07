@@ -24,7 +24,7 @@ export function chargerLandscape(fichier = FICHIER): Landscape {
   return validerLandscape(JSON.parse(fs.readFileSync(fichier, "utf8")), path.basename(fichier));
 }
 
-export type LienCompetence = { roadmap: string; noeud: string; titre: string };
+export type LienCompetence = { roadmap: string; noeud: string; titre: string; parRole: Record<string, string> };
 export type OutilResolu = Omit<Landscape["outils"][number], "noeuds"> & {
   competences: LienCompetence[];
   /** Adresse du logo (public/logos/<id>.svg, voir scripts/generer-logos.mjs) ; absente quand l'outil n'en a pas. */
@@ -48,7 +48,12 @@ export function resoudreLandscape(l: Landscape): LandscapeResolu {
     const preferees = roles.map((r) => roleRoadmap.get(r)).filter((id): id is string => !!id);
     const contient = (id: string) => roadmaps.find((x) => x.id === id && x.noeuds.some((n) => n.id === noeud));
     const r = preferees.map(contient).find(Boolean) ?? roadmaps.find((x) => x.noeuds.some((n) => n.id === noeud))!;
-    return { roadmap: r.id, noeud, titre: r.noeuds.find((n) => n.id === noeud)!.titre };
+    const parRole: Record<string, string> = {};
+    for (const role of roles) {
+      const parcours = roleRoadmap.get(role);
+      if (parcours && contient(parcours)) parRole[role] = parcours;
+    }
+    return { roadmap: r.id, parRole, noeud, titre: r.noeuds.find((n) => n.id === noeud)!.titre };
   };
   const utilises = new Set(l.outils.flatMap((o) => o.roles));
   return {

@@ -11,33 +11,33 @@ html[data-instance="public"] {
   color-scheme: light;
 
   /* Jetons (clair) */
-  --bg: #f6f8fb;
-  --surface: #ffffff;
-  --surface-2: #eceff6;
-  --filet: #dce3ed;
-  --bord: #66758b;
-  --fg: #0a1020;
-  --muted: #475569;
-  --accent: #1d4ed8;
-  --accent-fg: #ffffff;
+  --bg: #edeaf4;
+  --surface: #faf8fc;
+  --surface-2: #e4deee;
+  --filet: #d6cde2;
+  --bord: #71667b;
+  --fg: #191919;
+  --muted: #514958;
+  --accent: #233cbd;
+  --accent-fg: #faf8fc;
   --ok: #0b7a53;
   --crit: #be185d;
 
   /* Les classes héritées (slate-*, black, white) retombent sur ces jetons */
-  --color-black: #0a1020;
-  --color-white: #ffffff;
-  --color-slate-50: #f6f8fb;
-  --color-slate-100: #eceff6;
-  --color-slate-200: #dce3ed;
-  --color-slate-300: #c6d0de;
-  --color-slate-400: #8593a8;
-  --color-slate-500: #66758b;
-  --color-slate-600: #475569;
-  --color-slate-700: #2a3548;
-  --color-slate-800: #161e2c;
-  --color-slate-900: #0e1520;
-  --color-slate-950: #060910;
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-black: #191919;
+  --color-white: #faf8fc;
+  --color-slate-50: #edeaf4;
+  --color-slate-100: #e4deee;
+  --color-slate-200: #d6cde2;
+  --color-slate-300: #c3b9cf;
+  --color-slate-400: #8c8198;
+  --color-slate-500: #71667b;
+  --color-slate-600: #514958;
+  --color-slate-700: #3b3343;
+  --color-slate-800: #2c2632;
+  --color-slate-900: #211c25;
+  --color-slate-950: #17131b;
+  --font-sans: var(--font-inter, var(--font-geist)), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
   --radius-sm: 4px;
   --radius-md: 6px;
@@ -45,8 +45,8 @@ html[data-instance="public"] {
   --radius-xl: 12px;
 
   /* Graphes (React Flow) */
-  --trait-graphe: #8593a8;
-  --fond-graphe: #f6f8fb;
+  --trait-graphe: #8c8198;
+  --fond-graphe: #edeaf4;
 }
 
 html[data-instance="public"].dark {
@@ -808,4 +808,14 @@ a.panneau:hover {
     background: transparent;
     color: var(--fg);
   }
+}
+
+html[data-instance="public"] .titre-refonte {
+  max-width: 13ch;
+  font-size: clamp(2.8rem, 6.4vw, 6.25rem);
+  font-weight: 650;
+  letter-spacing: -.068em;
+  line-height: .98;
+  font-optical-sizing: auto;
+  text-wrap: initial;
 }

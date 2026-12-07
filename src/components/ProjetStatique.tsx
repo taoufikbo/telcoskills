@@ -1,3 +1,5 @@
+import MatriceIntegration from "./MatriceIntegration";
+
 type ProjetMinimal = {
   titre: string;
   resume: string;
@@ -43,7 +45,10 @@ export default function ProjetStatique({ projet }: { projet: ProjetMinimal }) {
               <p className="text-sm">{p.objectif}</p>
               <ul className="mt-1 list-disc pl-5 text-sm">
                 {p.livrables.map((l) => (
-                  <li key={l}>{l}</li>
+                  <li key={l}>
+                    {l}
+                    {p.id === "integration" && l === "Matrice de conformité aux exigences de l'éditeur" && <MatriceIntegration />}
+                  </li>
                 ))}
               </ul>
             </li>

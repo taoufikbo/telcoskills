@@ -39,6 +39,12 @@ describe("landscape", () => {
     expect(prometheus.competences.find((c) => c.noeud === "obs-metrics")?.roadmap).toBe(sre);
   });
 
+  it("relie Harbor aux compétences de chaque métier", () => {
+    const harbor = resoudreLandscape(landscape).outils.find((o) => o.id === "harbor")!;
+    expect(harbor.competences.find((c) => c.noeud === "onboarding-editeur")?.parRole["integrateur-nf"]).toBe("integrateur-nf-5gc");
+    expect(harbor.competences.find((c) => c.noeud === "sec-supply")?.parRole["ingenieur-caas"]).toBe("ingenieur-caas-telco");
+  });
+
   it("n'expose que les rôles qui ont des outils, dans l'ordre du projet", () => {
     const { roles } = resoudreLandscape(landscape);
     const ordre = chargerProjets()[0].roles.map((r) => r.id);
