@@ -1,5 +1,5 @@
 import Link from "next/link";
-import ChoisirPremiereAction, { DiagnosticSecondaire } from "@/components/ChoisirPremiereAction";
+import ChoisirPremiereAction, { DiagnosticSecondaire, ReprendreObjectifGuide } from "@/components/ChoisirPremiereAction";
 import DiagnosticAvecCarte from "@/components/DiagnosticAvecCarte";
 import TrajetCnf from "@/components/TrajetCnf";
 import { proprietesOrientation } from "@/lib/orientationProps";
@@ -13,6 +13,7 @@ import { SelonVisiteur } from "@/produits/visiteur";
 
 export default function AccueilRefonte() {
   const orientation = proprietesOrientation();
+  const metiers = chargerMetiersGuides();
   const trouver = (
     <LienSuivi href="#choisir-parcours" evenement="cta_clic" donnees={{ emplacement: "accueil-diagnostic" }} className="btn btn-primary">
       Trouver mon parcours
@@ -30,13 +31,18 @@ export default function AccueilRefonte() {
           <p className="max-w-[46ch] text-lg">
             Choisissez votre métier et ce que vous voulez apprendre à faire. TelcoSkills vous propose une première action et la fiche pour la préparer.
           </p>
-          <SelonVisiteur nouveau={trouver} revenant={<Reprendre roadmaps={roadmapsLegeres()} config={orientation.config} sinon={trouver} />} />
+          <SelonVisiteur
+            nouveau={trouver}
+            revenant={
+              <ReprendreObjectifGuide metiers={metiers} sinon={<Reprendre roadmaps={roadmapsLegeres()} config={orientation.config} sinon={trouver} />} />
+            }
+          />
         </div>
         <TrajetCnf />
       </section>
 
       <section id="choisir-parcours" className="scroll-mt-24 pt-10" aria-label="Choisir un métier et un objectif">
-        <ChoisirPremiereAction metiers={chargerMetiersGuides()} />
+        <ChoisirPremiereAction metiers={metiers} />
       </section>
 
       <div className="mt-10 max-w-3xl space-y-5 border-t pt-6">

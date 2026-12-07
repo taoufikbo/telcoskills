@@ -1,9 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { MetierGuide } from "@/lib/premiere-action";
 import { suivreParcours, usePratique } from "@/produits/progression";
+
+const CLE_OBJECTIF = "tcr:objectif-guide";
+const EVENEMENT_OBJECTIF = "tcr:objectif-guide-modifie";
+
+function lireObjectif() {
+  try { return localStorage.getItem(CLE_OBJECTIF) ?? ""; }
+  catch { return ""; }
+}
+
+function abonnerObjectif(actualiser: () => void) {
+  window.addEventListener("storage", actualiser);
+  window.addEventListener(EVENEMENT_OBJECTIF, actualiser);
+  return () => {
+    window.removeEventListener("storage", actualiser);
+    window.removeEventListener(EVENEMENT_OBJECTIF, actualiser);
+  };
+}
 
 export default function ChoisirPremiereAction({ metiers }: { metiers: MetierGuide[] }) {
   const [metier, choisirMetier] = useState<MetierGuide | null>(null);
@@ -17,7 +34,11 @@ export default function ChoisirPremiereAction({ metiers }: { metiers: MetierGuid
   }, [metier, objectif]);
 
   function ouvrirParcours() {
-    if (metier) muter((etat) => suivreParcours(etat, metier.id));
+    if (!metier || !objectif) return;
+    try { localStorage.setItem(CLE_OBJECTIF, objectif.href); }
+    catch { /* La navigation et le suivi métier restent disponibles. */ }
+    window.dispatchEvent(new Event(EVENEMENT_OBJECTIF));
+    muter((etat) => suivreParcours(etat, metier.id));
   }
 
   return (
@@ -68,6 +89,21 @@ export default function ChoisirPremiereAction({ metiers }: { metiers: MetierGuid
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+export function ReprendreObjectifGuide({ metiers, sinon }: { metiers: MetierGuide[]; sinon: ReactNode }) {
+  const fiche = useSyncExternalStore(abonnerObjectif, lireObjectif, () => "");
+  const { etat } = usePratique();
+  const metier = metiers.find((option) => option.id === etat.parcours[0]);
+  const objectif = metier?.objectifs.find((option) => option.href === fiche);
+  if (!objectif) return sinon;
+
+  return (
+    <div className="space-y-2">
+      <p className="text-sm">{objectif.titre}</p>
+      <Link href={objectif.cockpit} className="btn btn-primary">Reprendre mon objectif</Link>
     </div>
   );
 }
