@@ -10,6 +10,7 @@ import { ANCRE_DIAGNOSTIC } from "@/produits/diagnostic";
 import { LienSuivi } from "@/produits/mesure";
 import { Reprendre } from "@/produits/reprendre";
 import { SelonVisiteur } from "@/produits/visiteur";
+import styles from "./accueil-refonte.module.css";
 
 export default function AccueilRefonte() {
   const orientation = proprietesOrientation();
@@ -21,31 +22,38 @@ export default function AccueilRefonte() {
   );
 
   return (
-    <main className="mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 lg:pt-14">
-      <section aria-labelledby="titre-accueil" className="grid items-center gap-8 border-b pb-10 lg:grid-cols-[1fr_1.04fr] lg:gap-12">
-        <div className="space-y-5">
-          <p className="mono">Telco cloud · Plateformes et fonctions réseau</p>
-          <h1 id="titre-accueil" className="titre-refonte">
-            Évoluez vers le telco cloud sans repartir de zéro.
-          </h1>
-          <p className="max-w-[46ch] text-lg">
-            Choisissez votre métier et ce que vous voulez apprendre à faire. TelcoSkills vous propose une première action et la fiche pour la préparer.
-          </p>
-          <SelonVisiteur
-            nouveau={trouver}
-            revenant={
-              <ReprendreObjectifGuide metiers={metiers} sinon={<Reprendre roadmaps={roadmapsLegeres()} config={orientation.config} sinon={trouver} />} />
-            }
-          />
+    <main className={styles.accueil}>
+      <section className={styles.ouverture} aria-label="Le trajet d’une fonction réseau cloud native">
+        <div className={styles.enteteScene}>
+          <p>Projet cœur 5G · De la livraison à l’exploitation</p>
+          <a href="#choisir-parcours">Trouver mon parcours ↓</a>
         </div>
         <TrajetCnf />
       </section>
 
-      <section id="choisir-parcours" className="scroll-mt-24 pt-10" aria-label="Choisir un métier et un objectif">
-        <ChoisirPremiereAction metiers={metiers} />
-      </section>
+      <section aria-labelledby="titre-accueil" className={styles.editorial}>
+        <div className={styles.editorialInner}>
+          <div className={styles.introduction}>
+          <h1 id="titre-accueil" className="titre-refonte">
+            Évoluez vers le telco cloud sans repartir de zéro.
+          </h1>
+            <div className="space-y-4">
+              <p className={styles.description}>
+                Choisissez votre métier et ce que vous voulez apprendre à faire. TelcoSkills vous propose une première action et la fiche pour la préparer.
+              </p>
+              <SelonVisiteur
+                nouveau={null}
+                revenant={
+                  <ReprendreObjectifGuide metiers={metiers} sinon={<Reprendre roadmaps={roadmapsLegeres()} config={orientation.config} sinon={trouver} />} />
+                }
+              />
+            </div>
+          </div>
 
-      <div className="mt-10 max-w-3xl space-y-5 border-t pt-6">
+          <section id="choisir-parcours" className={`scroll-mt-24 ${styles.choix}`} aria-label="Choisir un métier et un objectif">
+            <ChoisirPremiereAction metiers={metiers} />
+          </section>
+          <div className={`space-y-5 ${styles.liens}`}>
         <nav aria-label="Explorer TelcoSkills" className="flex flex-wrap gap-x-6 gap-y-3">
           <Link className="underline underline-offset-4" href={BASE_ROADMAPS}>Tous les parcours</Link>
           <Link className="underline underline-offset-4" href="/ressources/projet-fil-rouge">Projet 5G</Link>
@@ -62,7 +70,9 @@ export default function AccueilRefonte() {
             testables={[]}
           />
         </DiagnosticSecondaire>
-      </div>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

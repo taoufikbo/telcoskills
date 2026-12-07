@@ -23,7 +23,7 @@ export function monterSceneCnf(figure: HTMLElement) {
   ];
   const liens: [number, number, string][] = [[0,1,"#4964F4"],[0,2,"#9E6BFF"],[1,3,"#4964F4"],[2,3,"#9E6BFF"],[3,4,"#FE5D3B"],[4,5,"#658500"]];
   const phases = [...figure.querySelectorAll<HTMLButtonElement>("button[data-phase]")];
-  let actif=0, angle=-.23, visee=-.23, horloge=0, dernier=0, cadre=0;
+  let actif=0, angle=-.49, visee=-.49, horloge=0, dernier=0, cadre=0;
   let pause=preference.matches;
   function afficherCommande(){
     boutonAnimation.textContent=pause?"Animer le trajet":"Mettre en pause";
@@ -42,13 +42,13 @@ export function monterSceneCnf(figure: HTMLElement) {
     }
     contexte.setTransform(dpr,0,0,dpr,0,0);
     contexte.clearRect(0,0,w,h);
-    const zoom=Math.min(w/8.35,h/6.5);
+    const zoom=Math.min(w/10.2,h/8.15);
     const camera=angle+(pause?0:Math.sin(horloge*.53)*.065);
     function projeter(x: number, y: number, z: number): [number, number]{
       const lat=x*Math.cos(camera)-z*Math.sin(camera);
       const prof=x*Math.sin(camera)+z*Math.cos(camera);
       const perspective=1+prof*.043;
-      return [w*.5+lat*zoom*perspective,h*.51+(prof*.56-y)*zoom*perspective];
+      return [w*.49+lat*zoom*perspective,h*.46+(prof*.56-y)*zoom*perspective];
     }
     function tracer(points: Point[], fond: string | null, bord?: string){
       contexte.beginPath();
@@ -62,17 +62,22 @@ export function monterSceneCnf(figure: HTMLElement) {
       tracer(camera<0?[[a,y,c],[a,y,d],[a,haut,d],[a,haut,c]]:[[b,y,c],[b,y,d],[b,haut,d],[b,haut,c]],flanc);
       tracer([[a,haut,c],[b,haut,c],[b,haut,d],[a,haut,d]],couleur);
     }
+    tracer([[-3.65,-.55,-4.40],[3.58,-.55,-4.40],[4.02,-.55,4.55],[-3.24,-.55,4.55]], "#302735");
+    socle(0,0,-.55,6.65,8.75,.46,"#3d3744","#5d5260");
+    socle(0,0,-.095,6.5,8.6,.045,"#9E6BFF","#5f4488");
+    socle(0,0,-.05,6.36,8.46,.049,"#242027","#504657");
     contexte.lineWidth=.65;
-    for(let i=-6;i<=6;i++){
-      tracer([[i,0,-5],[i,0,5]],null,"#81728f30");
-      tracer([[-6,0,i],[6,0,i]],null,"#81728f30");
+    for(let i=0;i<8;i++){
+      const z=-3.7+i*1.05;
+      tracer([[-3.04,.01,z],[-2.8,.01,z],[-2.72,.01,z+.19]],null,"#7e738c");
+      tracer([[3.04,.01,z],[2.8,.01,z],[2.72,.01,z+.19]],null,"#7e738c");
     }
     liens.forEach(([a,b,couleur],index)=>{
       const depart=etapes[a],arrivee=etapes[b];
       const focus=a===actif||b===actif;
       const chemin=(t: number): Point =>[depart.x+(arrivee.x-depart.x)*t,.05+Math.sin(Math.PI*t)*.2,depart.z+(arrivee.z-depart.z)*t];
       contexte.lineWidth=focus?2.5:1.5;
-      tracer(Array.from({length:25},(_,i)=>chemin(i/24)),null,focus?couleur:"#a096aa");
+      tracer(Array.from({length:25},(_,i)=>chemin(i/24)),null,focus?couleur:"#90839b");
       if(!pause){
         const [x,y]=projeter(...chemin((horloge*.41+index*.17)%1));
         contexte.beginPath();contexte.arc(x,y,focus?4:2.5,0,Math.PI*2);contexte.fillStyle=couleur;contexte.fill();
@@ -82,7 +87,7 @@ export function monterSceneCnf(figure: HTMLElement) {
     etapes.forEach((e,i)=>{
       const sélection=i===actif;
       const mouvement=sélection&&!pause?.05*Math.sin(horloge*3):0;
-      socle(e.x,e.z,0,1.52,1.0,.13,sélection?e.couleur:"#c9bfda","#595063");
+      socle(e.x,e.z,0,1.52,1.0,.13,sélection?e.couleur:"#797084","#595063");
       if(i===1||i===3||i===5){
         for(let étage=0;étage<3;étage++){
           socle(e.x,e.z,.15+étage*.16+mouvement,1.04,.67,.13,étage===2?e.couleur:"#4b4356","#5b5267");
@@ -118,7 +123,7 @@ export function monterSceneCnf(figure: HTMLElement) {
   }, { signal: evenements.signal });
   phases.forEach(bouton=>bouton.addEventListener("click",()=>{
     actif=etapes.findIndex(e=>e.id===bouton.dataset.phase);
-    visee=-.23+etapes[actif].x*.095;
+    visee=-.49+etapes[actif].x*.08;
     if(pause) relancer();
   }, { signal: evenements.signal }));
   const observer=new ResizeObserver(relancer);

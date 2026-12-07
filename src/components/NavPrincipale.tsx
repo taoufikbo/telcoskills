@@ -33,6 +33,7 @@ const contact = (linkedin: string | null, emplacement: string, className: string
  */
 export default function NavPrincipale({ liens: LIENS, contact: avecContact, linkedin = null }: { liens: readonly Lien[]; contact: boolean; linkedin?: string | null }) {
   const chemin = usePathname();
+  const accueil = chemin === "/";
   // Le menu est ouvert « pour » une page : naviguer le referme sans effet de bord.
   const [ouvertSur, setOuvertSur] = useState<string | null>(null);
   const ouvert = ouvertSur === chemin;
@@ -49,13 +50,15 @@ export default function NavPrincipale({ liens: LIENS, contact: avecContact, link
 
   return (
     <>
-      <nav aria-label="Navigation principale" className="order-2 hidden items-center gap-x-5 md:flex">
-        {liens("nav-lien")}
-      </nav>
-      {(avecContact || linkedin) && <div className="order-4 hidden md:block">{contact(linkedin, "en-tete", "nav-lien")}</div>}
+      {!accueil && (
+        <nav aria-label="Navigation principale" className="order-2 hidden items-center gap-x-5 md:flex">
+          {liens("nav-lien")}
+        </nav>
+      )}
+      {!accueil && (avecContact || linkedin) && <div className="order-4 hidden md:block">{contact(linkedin, "en-tete", "nav-lien")}</div>}
       <button
         type="button"
-        className="nav-lien order-2 ml-auto md:hidden"
+        className={`nav-lien order-2 ml-auto ${accueil ? "!text-xs uppercase tracking-widest" : "md:hidden"}`}
         aria-expanded={ouvert}
         aria-controls="menu-mobile"
         onClick={() => setOuvertSur(ouvert ? null : chemin)}
@@ -63,7 +66,7 @@ export default function NavPrincipale({ liens: LIENS, contact: avecContact, link
         {ouvert ? "Fermer" : "Menu"}
       </button>
       {ouvert && (
-        <nav id="menu-mobile" aria-label="Navigation principale" className="order-last flex w-full flex-col gap-1 border-t pb-2 pt-3 md:hidden" style={{ borderColor: "var(--filet)" }}>
+        <nav id="menu-mobile" aria-label="Navigation principale" className={`order-last flex w-full flex-col gap-1 border-t pb-2 pt-3 ${accueil ? "" : "md:hidden"}`} style={{ borderColor: "var(--filet)" }}>
           {liens("nav-lien py-2 text-base")}
           {(avecContact || linkedin) && contact(linkedin, "menu-mobile", "nav-lien py-2 text-base", true)}
         </nav>

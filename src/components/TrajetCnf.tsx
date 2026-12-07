@@ -25,30 +25,36 @@ export default function TrajetCnf() {
 
   return (
     <figure ref={visuel} className={styles.figure} aria-label="Le trajet d’une fonction réseau cloud native">
-      <h2 className={styles.titre}>Le trajet d’une CNF</h2>
       <div className={`cnf-motion ${styles.scene}`}>
         <canvas aria-hidden="true" />
         <button type="button" className={styles.pause}>Mettre en pause</button>
       </div>
-      <ul className={styles.legende} aria-label="Flux représentés">
-        <li>Images</li>
-        <li>Chart et configuration</li>
-        <li>Intégration et recette</li>
-      </ul>
-      <div className={styles.etapes} role="group" aria-label="Étapes du trajet">
+      <div className={styles.pupitre}>
+        <div>
+          <h2 className={styles.titre}>Le trajet d’une CNF</h2>
+          <ul className={styles.legende} aria-label="Flux représentés">
+            <li>Images</li>
+            <li>Chart et configuration</li>
+            <li>Intégration et recette</li>
+          </ul>
+        </div>
+        <div className={styles.etapes} role="group" aria-label="Étapes du trajet">
         {etapes.map(({ id, titre }, index) => (
           <button key={id} type="button" data-phase={id} aria-pressed={index === rang} onClick={() => choisir(index)}>
             {titre}
           </button>
         ))}
+        </div>
+        <div>
+          <div className={styles.detail} aria-live="polite">
+            <strong>{role}</strong>
+            <p>{texte}</p>
+          </div>
+          <Link href="/ressources/projet-fil-rouge?role=integrateur-nf#phase-integration" className={styles.projet}>
+            Voir le contrôle dans la matrice du projet →
+          </Link>
+        </div>
       </div>
-      <figcaption className={styles.detail} aria-live="polite">
-        <strong>{role}</strong>
-        <p>{texte}</p>
-      </figcaption>
-      <Link href="/ressources/projet-fil-rouge?role=integrateur-nf#phase-integration" className={styles.projet}>
-        Voir le contrôle dans la matrice du projet →
-      </Link>
     </figure>
   );
 }
