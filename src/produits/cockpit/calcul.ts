@@ -135,11 +135,13 @@ export function calculerCockpit({ roadmap, table, rythme, now, decompte, suivi, 
   const premier = dues[0] ? parId.get(dues[0])! : null;
 
   let objectif: ObjectifCockpit | null = null;
+  let noeudsEtapes = roadmap.noeuds;
   const cible = cibleId ? parId.get(cibleId) : undefined;
   if (cible) {
     const ids = ancetres(roadmap, cible.id);
+    noeudsEtapes = roadmap.noeuds.filter((n) => ids.has(n.id));
     const etat2 = etats(roadmap, ids, progression);
-    const aFaire = roadmap.noeuds.filter((n) => ids.has(n.id) && ["disponible", "verrouille"].includes(etat2.get(n.id) ?? ""));
+    const aFaire = noeudsEtapes.filter((n) => ["disponible", "verrouille"].includes(etat2.get(n.id) ?? ""));
     const critique = cheminCritique(roadmap, cible.id, progression);
     objectif = {
       id: cible.id,
@@ -166,7 +168,7 @@ export function calculerCockpit({ roadmap, table, rythme, now, decompte, suivi, 
     decompte,
     rythme,
     projection: projeter(programme.restantes, rythme, now),
-    suite: prochaineEtape(roadmap, progression),
+    suite: prochaineEtape({ id: roadmap.id, noeuds: noeudsEtapes }, progression),
     revision: { total: dues.length, premier: premier ? { id: premier.id, titre: premier.titre } : null },
     aVenir: calendrier
       .filter((c) => parId.has(c.id) && c.echeance > jourLocal(now))

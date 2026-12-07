@@ -10,197 +10,102 @@ import Rythme from "./Rythme";
 
 type Props = {
   donnees: Donnees;
-  /** Titre de la roadmap (pour le texte alternatif de la barre). */
   titre: string;
-  /** Événements de sortie. */
   onOuvrir: (id: string) => void;
   onRythme: (competencesParSemaine: number) => void;
-  /** Ouvre la vue Objectif ; `null` : sans cible encore choisie. */
   onObjectif: (id: string | null) => void;
-  /** Parcours terminé : renvoie vers le projet fil rouge. */
   projetId?: string;
-  /** Visiteur sans progression : rappelle le mode d'emploi et le lien vers le diagnostic. */
   aide?: boolean;
-  /** Bouton « Suivre ce parcours » (ou la mention « Mon parcours »), placé dans le cockpit. */
   parcours?: ReactNode;
 };
 
 const lien = "underline decoration-[var(--bord)] underline-offset-4 hover:decoration-[var(--fg)]";
 
-function Barre({ acquis, vus, total, libelle }: { acquis: number; vus: number; total: number; libelle: string }) {
-  const pct = (n: number) => (total === 0 ? 0 : (n / total) * 100);
-  return (
-    <div role="progressbar" aria-label={libelle} aria-valuemin={0} aria-valuemax={total} aria-valuenow={acquis} className="flex h-2 w-full overflow-hidden" style={{ background: "var(--filet)" }}>
-      <div style={{ width: `${pct(acquis)}%`, background: "var(--fg)" }} />
-      <div style={{ width: `${pct(vus)}%`, background: "color-mix(in srgb, var(--fg) 40%, transparent)" }} />
-    </div>
-  );
-}
-
-function Mesure({ valeur, libelle }: { valeur: string; libelle: string }) {
-  return (
-    <div>
-      <dd className="text-2xl font-semibold tabular-nums">{valeur}</dd>
-      <dt className="mono" style={{ color: "var(--muted)" }}>
-        {libelle}
-      </dt>
-    </div>
-  );
-}
-
-/** Le cockpit d'une roadmap : où j'en suis, l'investissement, la prochaine étape en un clic, les révisions, l'objectif, la date d'arrivée estimée. */
 export default function Cockpit({ donnees, titre, onOuvrir, onRythme, onObjectif, projetId, aide = false, parcours }: Props) {
-  const { programme: p, paliers, decompte: d, suite, revision, objectif, projection, rythme, aVenir } = donnees;
-  const aDecouvrir = Math.max(0, d.actifs - d.acquis - d.vus);
-  const etiquette = suite.type === "debut" ? "Commencer ici" : suite.type === "termine" ? "Parcours terminé" : suite.enCours ? "Reprendre ici" : "Prochaine étape";
-  // Une seule action principale : réviser quand des révisions sont dues, sinon la prochaine étape.
-  const reviser = revision.total > 0 && revision.premier;
-  const primaire = "btn btn-primary btn-sm";
-  const secondaire = "btn btn-ghost btn-sm";
+  const { programme, paliers, decompte, suite, revision, objectif, projection, rythme, aVenir } = donnees;
+  const prochaine = suite.noeud;
+  const revisionDue = revision.premier;
+  const objectifAtteint = objectif?.restantes === 0;
+  const progression = decompte.actifs > 0 ? (decompte.acquis / decompte.actifs) * 100 : 0;
 
   return (
-    <section aria-label="Cockpit du parcours" className="border-b px-4 py-5" style={{ borderColor: "var(--filet)", background: "var(--surface)" }}>
-      <div className="grid gap-x-10 gap-y-6 lg:grid-cols-2">
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="mono">Où j&apos;en suis</h2>
-            {parcours}
-          </div>
-          <p className="text-lg">
-            <strong className="font-semibold tabular-nums">{d.acquis}</strong> acquis{d.aRevoir > 0 && <> (dont {d.aRevoir} à revoir)</>} · <strong className="font-semibold tabular-nums">{d.vus}</strong> vus ·{" "}
-            <span className="tabular-nums">{aDecouvrir}</span> à découvrir
-            <span style={{ color: "var(--muted)" }}> sur {d.actifs}</span>
-          </p>
-          <Barre acquis={d.acquis} vus={d.vus} total={d.actifs} libelle={`Compétences acquises par un test et vues : ${titre}`} />
-          {paliers.vises > 0 && (
-            <div className="space-y-1.5">
-              <p className="text-sm">
-                <strong className="font-semibold tabular-nums">{paliers.atteints}</strong> compétence{paliers.atteints > 1 ? "s" : ""} au palier visé
-                <span style={{ color: "var(--muted)" }}> sur {paliers.vises}</span>
+    <section aria-label="Cockpit du parcours" className="border-b border-[var(--filet)] px-4 py-8">
+      <div className="mx-auto max-w-5xl">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl space-y-2">
+            <h2 className="text-sm font-semibold text-[var(--muted)]">{objectif ? "Mon objectif" : "Mon parcours"}</h2>
+            <p className="text-2xl font-semibold leading-tight sm:text-3xl">{objectif?.titre ?? titre}</p>
+            {objectif && (
+              <p className="text-sm text-[var(--muted)]">
+                {objectifAtteint ? "Objectif atteint" : `${objectif.restantes} compétence${objectif.restantes > 1 ? "s" : ""} à acquérir pour cet objectif`}
               </p>
-              <Barre acquis={paliers.atteints} vus={0} total={paliers.vises} libelle={`Compétences au palier visé pour ce métier : ${titre}`} />
-            </div>
-          )}
-          <dl className="grid grid-cols-3 gap-4 border-t pt-4" style={{ borderColor: "var(--filet)" }}>
-            <Mesure valeur={`${p.acquis}`} libelle="acquises" />
-            <Mesure valeur={`${p.restantes}`} libelle="restantes" />
-            <Mesure valeur={`${p.actifs}`} libelle="au total" />
-          </dl>
-          <Rythme rythme={rythme} onChange={onRythme} projection={projection} />
-          {libelleEffort(p.effort) && (
-            <p className="text-xs" style={{ color: "var(--muted)" }}>
-              Au palier visé pour ce métier : {libelleEffort(p.effort)}. Une échelle d&apos;investissement, pas une durée : le rythme ci-dessus compte des compétences.
-            </p>
+            )}
+          </div>
+          {parcours}
+        </div>
+
+        <div className="my-7 grid gap-6 border-y border-[var(--filet)] py-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="space-y-2">
+            <h2 className="text-sm font-semibold text-[var(--muted)]">{suite.enCours ? "À reprendre" : "Prochaine étape"}</h2>
+            {prochaine ? (
+              <>
+                <p className="text-xl font-semibold">{prochaine.titre}</p>
+                <button type="button" className="btn btn-primary min-h-11" onClick={() => onOuvrir(prochaine.id)}>
+                  {suite.enCours ? "Reprendre la fiche" : "Ouvrir la fiche"} →
+                </button>
+              </>
+            ) : (
+              <p>{objectifAtteint ? "Vous avez terminé les étapes de cet objectif." : "Parcours terminé."}</p>
+            )}
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-sm font-semibold text-[var(--muted)]">Progression du parcours</h2>
+            <p className="text-sm"><strong>{decompte.acquis}</strong> sur {decompte.actifs} compétences acquises</p>
+            {decompte.actifs > 0 && (
+              <div role="progressbar" aria-label="Compétences acquises" aria-valuemin={0} aria-valuemax={decompte.actifs} aria-valuenow={decompte.acquis} className="h-1.5 overflow-hidden bg-[var(--filet)]">
+                <div className="h-full bg-[var(--accent)]" style={{ width: `${progression}%` }} />
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-3 text-sm">
+          <button type="button" className={lien} onClick={() => onObjectif(objectif?.id ?? null)}>
+            {objectif ? "Voir le chemin vers mon objectif" : "Choisir un objectif"}
+          </button>
+          {projetId && <Link href={urlProjet(projetId)} className={lien}>Explorer le projet 5G</Link>}
+          {revisionDue && (
+            <button type="button" className={lien} onClick={() => onOuvrir(revisionDue.id)}>
+              Réviser · {revision.total} à revoir
+            </button>
           )}
         </div>
 
-        <div className="space-y-5">
-          <div>
-            <h2 className="mono">{etiquette}</h2>
-            {suite.noeud ? (
-              <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <p className="min-w-0 flex-1 basis-56 text-lg font-semibold">{suite.noeud.titre}</p>
-                <button type="button" className={reviser ? secondaire : primaire} onClick={() => onOuvrir(suite.noeud!.id)}>
-                  Ouvrir →
-                </button>
-              </div>
-            ) : (
-              projetId && (
-                <p className="mt-1 text-sm">
-                  <Link href={urlProjet(projetId)} className={lien}>
-                    Voyez ces compétences à l&apos;œuvre dans le projet fil rouge
-                  </Link>
-                </p>
-              )
+        <details className="mt-5 border-t border-[var(--filet)] pt-3 text-sm">
+          <summary className="cursor-pointer py-2 font-semibold">Détail du suivi et du rythme</summary>
+          <div className="mt-2 space-y-4">
+            <p>{decompte.acquis} acquises · {decompte.vus} vues · {programme.restantes} restantes{decompte.aRevoir > 0 && <> · {decompte.aRevoir} à revoir</>}</p>
+            {paliers.vises > 0 && <p>{paliers.atteints} sur {paliers.vises} au niveau visé pour ce métier.</p>}
+            <Rythme rythme={rythme} onChange={onRythme} projection={projection} />
+            {libelleEffort(programme.effort) && <p>Investissement estimé pour le parcours · {libelleEffort(programme.effort)}</p>}
+            {objectif?.projection.arrivee && !objectifAtteint && (
+              <p>À ce rythme, comptez {libelleSemaines(objectif.projection.semaines)} pour atteindre votre objectif.</p>
             )}
-          </div>
-
-          {revision.total > 0 && revision.premier && (
-            <div className="border-t pt-4" style={{ borderColor: "var(--filet)" }}>
-              <h2 className="mono">Révisions dues</h2>
-              <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <p className="min-w-0 flex-1 basis-56 text-sm">
-                  <strong className="font-semibold tabular-nums">{revision.total}</strong> à réviser aujourd&apos;hui dans ce parcours, à commencer par « {revision.premier.titre} »
-                </p>
-                <button type="button" className={primaire} onClick={() => onOuvrir(revision.premier!.id)}>
-                  Réviser →
-                </button>
-              </div>
-            </div>
-          )}
-
-          {aVenir.length > 0 && (
-            <div className="border-t pt-4" style={{ borderColor: "var(--filet)" }}>
-              <h2 className="mono">Révisions à venir</h2>
-              <ul className="mt-1 space-y-1 text-sm">
+            {aVenir.length > 0 && (
+              <ul aria-label="Révisions à venir" className="space-y-2">
                 {aVenir.map((r) => (
-                  <li key={r.id} className="flex items-baseline gap-3">
-                    <span className="mono w-40 shrink-0 whitespace-nowrap tabular-nums">{formaterArrivee(r.jour)}</span>
-                    <button type="button" className={`min-w-0 text-left ${lien}`} onClick={() => onOuvrir(r.id)}>
-                      {r.titre}
-                    </button>
+                  <li key={r.id}>
+                    {formaterArrivee(r.jour)} · <button type="button" className={lien} onClick={() => onOuvrir(r.id)}>{r.titre}</button>
                   </li>
                 ))}
               </ul>
-            </div>
-          )}
-
-          <div className="border-t pt-4" style={{ borderColor: "var(--filet)" }}>
-            <h2 className="mono">Objectif</h2>
-            {objectif ? (
-              <div className="mt-1 space-y-2">
-                <p className="text-lg font-semibold">{objectif.titre}</p>
-                {objectif.restantes === 0 ? (
-                  <p className="text-sm">Objectif atteint : toutes ses compétences sont acquises.</p>
-                ) : (
-                  <p className="text-sm">
-                    {objectif.restantes} compétence{objectif.restantes > 1 ? "s" : ""} à acquérir, {libelleEffort(objectif.effort) && <> ({libelleEffort(objectif.effort)})</>} ; chemin critique : {objectif.etapesCritiques} étape
-                    {objectif.etapesCritiques > 1 ? "s" : ""} à la suite.
-                    {objectif.projection.arrivee && (
-                      <>
-                        {" "}
-                        À {rythme} compétence{rythme > 1 ? "s" : ""} par semaine : {libelleSemaines(objectif.projection.semaines)}, vers le {formaterArrivee(objectif.projection.arrivee)}.
-                      </>
-                    )}
-                  </p>
-                )}
-                {objectif.restantes > 0 && (
-                  <details className="text-sm">
-                    <summary className="cursor-pointer select-none py-1 font-semibold">Chemin critique ({objectif.chemin.length} compétences)</summary>
-                    <ol className="mt-1 space-y-0.5 pl-5">
-                      {objectif.chemin.map((c) => (
-                        <li key={c.id} className="list-decimal">
-                          <button type="button" className={`text-left ${lien}`} onClick={() => onOuvrir(c.id)}>
-                            {c.titre}
-                          </button>
-                        </li>
-                      ))}
-                    </ol>
-                  </details>
-                )}
-                <button type="button" className={secondaire} onClick={() => onObjectif(objectif.id)}>
-                  Voir sur la carte
-                </button>
-              </div>
-            ) : (
-              <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <p className="min-w-0 flex-1 basis-56 text-sm">Visez une compétence : le cockpit calcule ce qu&apos;il reste à acquérir, son chemin critique et la date d&apos;arrivée.</p>
-                <button type="button" className={secondaire} onClick={() => onObjectif(null)}>
-                  Choisir un objectif
-                </button>
-              </div>
+            )}
+            {aide && (
+              <p>Votre suivi reste dans ce navigateur. <Link href="/#diagnostic" className={lien}>Faire le diagnostic détaillé</Link></p>
             )}
           </div>
-        </div>
+        </details>
       </div>
-      {aide && (
-        <p className="mt-4 text-xs" style={{ color: "var(--muted)" }}>
-          Ouvrez une compétence et marquez-la « vue » ; elle devient « acquise (testé) » quand vous réussissez le rappel. Le suivi reste dans ce navigateur, sans compte.{" "}
-          <Link href="/#diagnostic" className={lien}>
-            Pas sûr de ce parcours ? Choisir son parcours en trois questions
-          </Link>
-        </p>
-      )}
     </section>
   );
 }

@@ -133,9 +133,12 @@ export default function RoadmapView({ roadmap, video, projetId, table, entete }:
         }
       />
 
-      <div className="border-b px-4 py-5" style={{ borderColor: "var(--filet)" }}>
-        <Programme programme={cockpit.programme} suivi onOuvrir={ouvrir} />
-      </div>
+      <details className="border-b border-[var(--filet)] px-4 py-3">
+        <summary className="mx-auto max-w-5xl cursor-pointer py-2 text-sm font-semibold">Voir le programme complet</summary>
+        <div className="mx-auto mt-3 max-w-5xl">
+          <Programme programme={cockpit.programme} suivi onOuvrir={ouvrir} />
+        </div>
+      </details>
 
       <div ref={carteRef} className="scroll-mt-2">
         <h2 className="mono px-4 pt-5">La carte, en détail</h2>

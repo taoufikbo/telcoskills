@@ -141,6 +141,12 @@ describe("cockpit", () => {
     expect(apres.restantes).toBe(avant.restantes - 1);
     expect(apres.effort.legers + apres.effort.moyens + apres.effort.longs).toBeLessThan(avant.effort.legers + avant.effort.moyens + avant.effort.longs);
   });
+  it("propose l’étape de l’objectif même si une compétence hors objectif est en cours", () => {
+    const [autre, cible] = roadmap.noeuds.filter((n) => n.prerequis.length === 0);
+    const options = { ...entree(etatVide(now), cible.id), progression: { [autre.id]: "en-cours" as const } };
+    expect(calculerCockpit({ ...options, cibleId: null }).suite.noeud?.id).toBe(autre.id);
+    expect(calculerCockpit(options).suite.noeud?.id).toBe(cible.id);
+  });
   it("une cible inconnue est ignorée", () => {
     expect(calculerCockpit(entree(etatVide(now), "nimporte-quoi")).objectif).toBeNull();
   });
