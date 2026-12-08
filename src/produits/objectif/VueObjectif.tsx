@@ -115,10 +115,12 @@ export default function VueObjectif({
     () => syntheseObjectif(roadmap, cibleId, progression),
     [roadmap, cibleId, progression],
   );
+  const ReglagesObjectif = cible ? "details" : "div";
 
   return (
     <div>
-      <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+      <ReglagesObjectif className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+        {cible && <summary className="cursor-pointer text-sm font-medium">Objectif et légende <span className="block text-[var(--muted)] lg:hidden">{cible.titre}</span></summary>}
         <label className="flex flex-wrap items-center gap-2 text-sm">
           <span className="font-medium">Objectif</span>
           <select
@@ -200,11 +202,11 @@ export default function VueObjectif({
             </ul>
           </div>
         )}
-      </div>
+      </ReglagesObjectif>
 
       {cible &&
         (large ? (
-          <div className="h-[calc(100dvh-27rem)] min-h-[360px]">
+          <div className="h-[62dvh] min-h-[360px]">
             <CarteObjectif
               roadmap={roadmap}
               cibleId={cible.id}

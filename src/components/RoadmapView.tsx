@@ -61,7 +61,7 @@ export default function RoadmapView({ roadmap, video, projetHref, phasesParObjec
   const cibleId = existe(params.get("cible"));
   const phaseObjectif = cibleId ? phasesParObjectif[cibleId] : undefined;
   const vue = params.get("vue");
-  const vueObjectif = vue === "objectif";
+  const vueObjectif = vue === "objectif" || (vue === null && cibleId !== null);
   // Le plan de métro est une carte large : sur mobile, la liste par bloc joue le même rôle.
   const vueMetro = vue === "metro" && large;
   // La liste par bloc est l'alternative textuelle, accessible au clavier et aux lecteurs d'écran, à l'arbre et au métro.
@@ -83,7 +83,7 @@ export default function RoadmapView({ roadmap, video, projetHref, phasesParObjec
 
   const ouvrir = useCallback((id: string) => majUrl({ noeud: id }), [majUrl]);
   const fermer = useCallback(() => majUrl({ noeud: null }), [majUrl]);
-  const choisirVue = (v: "objectif" | "metro" | "liste" | null) => majUrl({ vue: v, noeud: null });
+  const choisirVue = (v: "objectif" | "metro" | "liste" | "arbre") => majUrl({ vue: v, noeud: null });
   const choisirCible = useCallback((id: string | null) => majUrl({ vue: "objectif", cible: id, noeud: null }), [majUrl]);
 
   const carteRef = useRef<HTMLDivElement>(null);
@@ -105,8 +105,8 @@ export default function RoadmapView({ roadmap, video, projetHref, phasesParObjec
     "bouton";
 
   return (
-    <div className="flex flex-col">
-      <div className="px-4 pb-2 pt-2">
+    <div className="grid gap-y-3 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,24rem)]">
+      <div className="px-4 pb-2 pt-2 lg:col-span-2">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="min-w-0">
             <h1 className="text-xl font-bold">{roadmap.titre}</h1>
@@ -115,114 +115,118 @@ export default function RoadmapView({ roadmap, video, projetHref, phasesParObjec
         </div>
       </div>
 
-      <Cockpit
-        donnees={cockpit}
-        titre={roadmap.titre}
-        onOuvrir={ouvrir}
-        onRythme={definirRythme}
-        onObjectif={voirObjectif}
-        projetHref={projetHref && phaseObjectif ? `${projetHref}#phase-${phaseObjectif}` : projetHref}
-        aide={visiteur !== "revenant" && roadmap.type === "role"}
-        parcours={
-          monParcours ? (
-            <span className="text-xs font-bold">● Mon parcours</span>
-          ) : (
-            <button type="button" className="bouton !py-1 !text-xs" onClick={suivreCeParcours}>
-              Suivre ce parcours
-            </button>
-          )
-        }
-      />
-
-      <details className="border-b border-[var(--filet)] px-4 py-3">
-        <summary className="mx-auto max-w-5xl cursor-pointer py-2 text-sm font-semibold">Voir le programme complet</summary>
-        <div className="mx-auto mt-3 max-w-5xl">
-          <Programme programme={cockpit.programme} suivi onOuvrir={ouvrir} />
+      <section ref={carteRef} aria-labelledby="titre-roadmap" className="min-w-0 scroll-mt-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2">
+          <h2 id="titre-roadmap" className="text-xl font-semibold">Votre feuille de route</h2>
+          <a href="#suivi-roadmap" className="text-sm underline underline-offset-4 lg:hidden">Voir mon suivi</a>
         </div>
-      </details>
 
-      <div ref={carteRef} className="scroll-mt-2">
-        <h2 className="mono px-4 pt-5">La carte, en détail</h2>
-
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b px-4 py-2" style={{ borderColor: "var(--filet)" }}>
-        <div role="group" aria-label="Vue" className="flex gap-2">
-          <button type="button" aria-pressed={!vueObjectif && !vueMetro && (!large || vue !== "liste")} onClick={() => choisirVue(null)} className={onglet}>
-            {large ? "Arbre" : "Liste"}
-          </button>
-          {large && (
-            <button type="button" aria-pressed={vue === "liste"} onClick={() => choisirVue("liste")} className={onglet}>
-              Liste
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b px-4 py-2" style={{ borderColor: "var(--filet)" }}>
+          <div role="group" aria-label="Vue" className="flex gap-2">
+            <button type="button" aria-pressed={!vueObjectif && !vueMetro && (!large || vue !== "liste")} onClick={() => choisirVue(large ? "arbre" : "liste")} className={onglet}>
+              {large ? "Arbre" : "Liste"}
             </button>
-          )}
-          {large && (
-            <button type="button" aria-pressed={vueMetro} onClick={() => choisirVue("metro")} className={onglet}>
-              Métro
-            </button>
-          )}
-          <button type="button" aria-pressed={vueObjectif} onClick={() => choisirVue("objectif")} className={onglet}>
-            ⚑ Objectif
-          </button>
-        </div>
-        <details className="min-w-0 text-sm open:basis-full">
-          <summary className="cursor-pointer select-none py-1 font-semibold">Options{cheminActif ? " · chemin conseillé actif" : ""}</summary>
-          <div className="mt-2 space-y-3">
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700 dark:text-slate-300" aria-label="Légende des niveaux">
-              {(Object.keys(LIBELLE_NIVEAU) as (keyof typeof LIBELLE_NIVEAU)[]).map((k) => (
-                <li key={k} className="flex items-center gap-1.5">
-                  <span className={`h-2.5 w-2.5 rounded-full ${PASTILLE_NIVEAU[k]}`} />
-                  {LIBELLE_NIVEAU[k]}
-                </li>
-              ))}
-            </ul>
-            {!vueObjectif && aDemande && (
-              <div className="flex flex-wrap items-center gap-3">
-                <button type="button" aria-pressed={cheminActif} onClick={() => setCheminActif((v) => !v)} className={onglet}>
-                  ★ Chemin conseillé
-                </button>
-                {chemin && (
-                  <span className="text-xs text-slate-700 dark:text-slate-300">
-                    {chemin.size} nœuds sur {roadmap.noeuds.length} : forte demande et leurs prérequis.
-                  </span>
-                )}
-              </div>
+            {large && (
+              <button type="button" aria-pressed={vue === "liste"} onClick={() => choisirVue("liste")} className={onglet}>
+                Liste
+              </button>
             )}
-            {video && <PresentationVideo video={video} presentation={roadmap.presentation} titre={roadmap.titre} />}
+            {large && (
+              <button type="button" aria-pressed={vueMetro} onClick={() => choisirVue("metro")} className={onglet}>
+                Métro
+              </button>
+            )}
+            <button type="button" aria-pressed={vueObjectif} onClick={() => choisirVue("objectif")} className={onglet}>
+              Objectif
+            </button>
+          </div>
+          <details className="min-w-0 text-sm open:basis-full">
+            <summary className="cursor-pointer select-none py-1 font-semibold">Options{cheminActif ? " · chemin conseillé actif" : ""}</summary>
+            <div className="mt-2 space-y-3">
+              <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-700 dark:text-slate-300" aria-label="Légende des niveaux">
+                {(Object.keys(LIBELLE_NIVEAU) as (keyof typeof LIBELLE_NIVEAU)[]).map((k) => (
+                  <li key={k} className="flex items-center gap-1.5">
+                    <span className={`h-2.5 w-2.5 rounded-full ${PASTILLE_NIVEAU[k]}`} />
+                    {LIBELLE_NIVEAU[k]}
+                  </li>
+                ))}
+              </ul>
+              {!vueObjectif && aDemande && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <button type="button" aria-pressed={cheminActif} onClick={() => setCheminActif((v) => !v)} className={onglet}>
+                    ★ Chemin conseillé
+                  </button>
+                  {chemin && (
+                    <span className="text-xs text-slate-700 dark:text-slate-300">
+                      {chemin.size} nœuds sur {roadmap.noeuds.length} : forte demande et leurs prérequis.
+                    </span>
+                  )}
+                </div>
+              )}
+              {video && <PresentationVideo video={video} presentation={roadmap.presentation} titre={roadmap.titre} />}
+            </div>
+          </details>
+          <PanneauProgression
+            roadmap={roadmap}
+            progression={progression}
+            onRemplacer={remplacer}
+            onReinitialiser={reinitialiser}
+            migration={migration}
+            onMigrationLue={marquerMigrationLue}
+            etatPartage={estLienEtat(lienComplet) ? null : lienComplet}
+            onEtatTraite={() => majUrl({ etat: null })}
+          />
+        </div>
+
+        {vueObjectif ? (
+          <VueObjectif
+            roadmap={roadmap}
+            cibleId={cibleId}
+            progression={progression}
+            selection={selection}
+            large={large}
+            onOuvrir={ouvrir}
+            onChoisirCible={choisirCible}
+          />
+        ) : vueMetro ? (
+          <div className="h-[70dvh] min-h-[420px]">
+            <CarteMetro roadmap={roadmap} selection={selection} progression={progression} chemin={chemin} onOuvrir={ouvrir} />
+          </div>
+        ) : !vueListe ? (
+          <div className="h-[70dvh] min-h-[420px]">
+            <GrapheRoadmap roadmap={roadmap} selection={selection} progression={progression} chemin={chemin} onOuvrir={ouvrir} />
+          </div>
+        ) : (
+          <Liste roadmap={roadmap} selection={selection} progression={progression} chemin={chemin} onOuvrir={ouvrir} />
+        )}
+      </section>
+      <aside id="suivi-roadmap" tabIndex={-1} aria-label="Suivi du parcours" className="min-w-0 scroll-mt-4 lg:col-start-2 lg:row-start-2 lg:border-l lg:border-[var(--filet)]">
+        <Cockpit
+          donnees={cockpit}
+          titre={roadmap.titre}
+          onOuvrir={ouvrir}
+          onRythme={definirRythme}
+          onObjectif={voirObjectif}
+          projetHref={projetHref && phaseObjectif ? `${projetHref}#phase-${phaseObjectif}` : projetHref}
+          aide={visiteur !== "revenant" && roadmap.type === "role"}
+          parcours={
+            monParcours ? (
+              <span className="text-xs font-bold">● Mon parcours</span>
+            ) : (
+              <button type="button" className="bouton !py-1 !text-xs" onClick={suivreCeParcours}>
+                Suivre ce parcours
+              </button>
+            )
+          }
+        />
+
+        <details className="border-b border-[var(--filet)] px-4 py-3">
+          <summary className="mx-auto max-w-5xl cursor-pointer py-2 text-sm font-semibold">Voir le programme complet</summary>
+          <div className="mx-auto mt-3 max-w-5xl">
+            <Programme programme={cockpit.programme} suivi onOuvrir={ouvrir} />
           </div>
         </details>
-        <PanneauProgression
-          roadmap={roadmap}
-          progression={progression}
-          onRemplacer={remplacer}
-          onReinitialiser={reinitialiser}
-          migration={migration}
-          onMigrationLue={marquerMigrationLue}
-          etatPartage={estLienEtat(lienComplet) ? null : lienComplet}
-          onEtatTraite={() => majUrl({ etat: null })}
-        />
-      </div>
-
-      {vueObjectif ? (
-        <VueObjectif
-          roadmap={roadmap}
-          cibleId={cibleId}
-          progression={progression}
-          selection={selection}
-          large={large}
-          onOuvrir={ouvrir}
-          onChoisirCible={choisirCible}
-        />
-      ) : vueMetro ? (
-        <div className="h-[75dvh] min-h-[480px]">
-          <CarteMetro roadmap={roadmap} selection={selection} progression={progression} chemin={chemin} onOuvrir={ouvrir} />
-        </div>
-      ) : !vueListe ? (
-        <div className="h-[75dvh] min-h-[480px]">
-          <GrapheRoadmap roadmap={roadmap} selection={selection} progression={progression} chemin={chemin} onOuvrir={ouvrir} />
-        </div>
-      ) : (
-        <Liste roadmap={roadmap} selection={selection} progression={progression} chemin={chemin} onOuvrir={ouvrir} />
-      )}
-      </div>
+      </aside>
       {noeudOuvert && (
         <TiroirNoeud
           roadmap={roadmap}

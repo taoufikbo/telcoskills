@@ -43,7 +43,7 @@ export default function Cockpit({ donnees, titre, onOuvrir, onRythme, onObjectif
           {parcours}
         </div>
 
-        <div className="my-7 grid gap-6 border-y border-[var(--filet)] py-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="my-7 grid gap-6 border-y border-[var(--filet)] py-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-cols-1">
           <div className="space-y-2">
             <h2 className="text-sm font-semibold text-[var(--muted)]">{suite.enCours ? "À reprendre" : "Prochaine étape"}</h2>
             {prochaine ? (
